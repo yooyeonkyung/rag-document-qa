@@ -18,7 +18,7 @@ anything, and update the relevant phase file along with the code.
 | [03](phases/03-open-questions.md) | Unresolved items needing decisions outside this folder |
 | [04](phases/04-rag-pipeline.md) | RAG pipeline: decisions (embedding, chunking, LLM), current status, next steps |
 | [05](phases/05-large-documents.md) | Large documents: background, resumable indexing (500 priority pages) |
-| [06](phases/06-evaluation.md) | Evaluation: golden set (draft), metrics plan |
+| [06](phases/06-evaluation.md) | Evaluation: golden set, retrieval metrics, chunk size experiment |
 
 ## Status
 
@@ -27,8 +27,9 @@ anything, and update the relevant phase file along with the code.
   page citations), follow-up questions via chat history (question
   rewriting), `/api/ai/chat`, `DELETE /api/ai/documents/{id}`, Gemini
   503/429 -> HTTP 503 "try again shortly", background resumable indexing
-  for large PDFs + status API, local test script.
-- Not yet: evaluation and monitoring; ingest doesn't index into Chroma
+  for large PDFs + status API, local test script, retrieval evaluation
+  (Hit/Recall/MRR@k; chunk size 1000/150 and k=5 confirmed).
+- Not yet: answer evaluation (LLM-as-judge) and monitoring; ingest doesn't index into Chroma
   and Spring doesn't call this service yet (last step). See Phase 4
   "Next steps".
 
@@ -49,6 +50,9 @@ app/
     qa.py          retrieve -> prompt -> Gemini -> {answer, sources}
 eval/
   golden_set.jsonl 25 English questions + answer pages (draft, pages 26-125 of s3-userguide.pdf)
+  eval_set.jsonl   the 20 answerable ones in retrieval-eval format (document 100)
+  metrics.py       Hit@k / Recall@k / reciprocal rank
+  run_retrieval.py retrieval evaluation -> averages + per-question CSV in eval/results/
 scripts/
   try_rag.py       run the pipeline on a local PDF, no Spring/S3/JWT
 phases/            step-by-step design notes
@@ -73,6 +77,12 @@ python -m scripts.try_rag ../file/s3-userguide.pdf --pages 1-30 --document-id 1
 
 # ask again later without re-indexing
 python -m scripts.try_rag --document-id 1 --skip-index -q "버킷을 만드는 방법은?"
+```
+
+Retrieval evaluation (index pages 26-125 as document 100 first, see Phase 6):
+```bash
+python -m scripts.try_rag ../file/s3-userguide.pdf --pages 26-125 --document-id 100 --index-only
+python -m eval.run_retrieval
 ```
 
 Whole documents (large ones too) run as a resumable job:

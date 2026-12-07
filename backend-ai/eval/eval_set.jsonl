@@ -1,0 +1,20 @@
+{"id": "q01", "type": "factual", "question": "How much faster is S3 Express One Zone than S3 Standard, and is it cheaper per request?", "document_id": 100, "gold_pages": [27]}
+{"id": "q02", "type": "multi_page", "question": "What kinds of S3 buckets are there, and how many directory buckets and table buckets can I create by default?", "document_id": 100, "gold_pages": [31, 32, 33]}
+{"id": "q03", "type": "factual", "question": "Is there a size limit on a bucket policy?", "document_id": 100, "gold_pages": [35]}
+{"id": "q04", "type": "multi_page", "question": "If I overwrite an object and read it right away, do I get the new data? And if I delete a bucket and immediately list my buckets, will it be gone?", "document_id": 100, "gold_pages": [37, 38]}
+{"id": "q06", "type": "factual", "question": "Can new customers still start using S3 Object Lambda?", "document_id": 100, "gold_pages": [43]}
+{"id": "q07", "type": "procedural", "question": "I just made a new AWS account. What should I do so I'm not using the root user for everyday work?", "document_id": 100, "gold_pages": [46, 47]}
+{"id": "q08", "type": "factual", "question": "When I create a bucket in the console by copying settings from an existing bucket, does the bucket policy get copied too? Can I do the same from the CLI?", "document_id": 100, "gold_pages": [49, 122], "gold_match": "any"}
+{"id": "q09", "type": "multi_page", "question": "I want to turn on Object Lock while creating a bucket in the console. What permissions do I need, and does it change versioning?", "document_id": 100, "gold_pages": [53, 54]}
+{"id": "q10", "type": "procedural", "question": "How do I download an older version of a file from my bucket in the S3 console?", "document_id": 100, "gold_pages": [55, 56]}
+{"id": "q11", "type": "procedural", "question": "How do I delete a bucket in the console when it still has files in it?", "document_id": 100, "gold_pages": [58, 59]}
+{"id": "q12", "type": "procedural", "question": "How do I create a bucket in us-west-2 using the AWS CLI?", "document_id": 100, "gold_pages": [66]}
+{"id": "q14", "type": "factual", "question": "If I create a bucket with the AWS CLI and set SSE-KMS default encryption, are S3 Bucket Keys turned on automatically like they are in the console?", "document_id": 100, "gold_pages": [71]}
+{"id": "q15", "type": "procedural", "question": "How can I download only the .txt files from a bucket in one go with the CLI?", "document_id": 100, "gold_pages": [74]}
+{"id": "q17", "type": "factual", "question": "Can I host a static website on S3 while keeping all Block Public Access settings turned on?", "document_id": 100, "gold_pages": [83, 106], "gold_match": "any"}
+{"id": "q18", "type": "factual", "question": "Can I create buckets in my account regional namespace in every AWS Region?", "document_id": 100, "gold_pages": [90]}
+{"id": "q19", "type": "procedural", "question": "How do I make sure people in my organization can only create buckets in our account regional namespace?", "document_id": 100, "gold_pages": [93]}
+{"id": "q21", "type": "multi_page", "question": "Should I put all my teams' data in one bucket separated by prefixes, or give each team its own bucket? What are the trade-offs?", "document_id": 100, "gold_pages": [96, 97]}
+{"id": "q22", "type": "factual", "question": "Why does an old bucket of ours in us-east-1 have uppercase letters and underscores in its name when I can't create one like that now?", "document_id": 100, "gold_pages": [100]}
+{"id": "q24", "type": "factual", "question": "I'm using https://s3.amazonaws.com/<bucket> path-style URLs for a bucket in US West (Oregon) and getting an error. What error is it and why?", "document_id": 100, "gold_pages": [118]}
+{"id": "q25", "type": "procedural", "question": "How do I serve files from my bucket under my own subdomain, like images.example.com?", "document_id": 100, "gold_pages": [115, 116]}
