@@ -44,8 +44,9 @@ Files (run from `backend-ai/`: `python -m eval.run_retrieval`):
 - `eval/run_retrieval.py` - per question: `search(document_id, question,
   k=5)` once, take each chunk's `metadata["page"]`, score k=1,3,5 on
   prefixes of the same list. Prints overall and per-type averages, writes
-  per-question rows to `eval/results/retrieval_<timestamp>.csv` (not committed
-  for now). Error handling: broken JSON / missing fields are skipped with the
+  per-question rows to `eval/results/retrieval_<timestamp>.csv` (committed as
+  the experiment record: the baseline run at the top level, the chunk size
+  runs in `chunk_500/`, `chunk_1000/`, `chunk_1500/`). Error handling: broken JSON / missing fields are skipped with the
   line number, Gemini 429/5xx is recorded in an `error` column and excluded
   from averages, 0 chunks warns that the document isn't indexed.
 

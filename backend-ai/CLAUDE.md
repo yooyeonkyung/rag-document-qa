@@ -53,6 +53,7 @@ eval/
   eval_set.jsonl   the 20 answerable ones in retrieval-eval format (document 100)
   metrics.py       Hit@k / Recall@k / reciprocal rank
   run_retrieval.py retrieval evaluation -> averages + per-question CSV in eval/results/
+  results/         committed CSVs: baseline + chunk_500/1000/1500 experiment runs
 scripts/
   try_rag.py       run the pipeline on a local PDF, no Spring/S3/JWT
 phases/            step-by-step design notes
@@ -64,7 +65,8 @@ Python 3.10+.
 
 ```bash
 cd backend-ai
-pip install -r requirements.txt
+uv venv -p 3.12 .venv && source .venv/bin/activate   # or: python3 -m venv .venv (git-ignored)
+uv pip install -r requirements.txt                   # or: pip install -r requirements.txt
 cp .env.example .env   # set GOOGLE_API_KEY (https://aistudio.google.com/apikey)
                        # JWT_SECRET only needed for the HTTP API; AWS keys only for ingest
 ```
