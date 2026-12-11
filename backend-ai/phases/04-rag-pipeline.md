@@ -26,7 +26,7 @@ hacks. One person owns both, so one folder is simpler. `ai/` is now unused.
 |---|---|---|---|
 | Embedding | Gemini (`gemini-embedding-001`) | BGE-M3 local; both at once | Same API key as the LLM, light install, fastest to get running. BGE-M3 comparison comes in step 3. |
 | Chunking | Split each page separately (`RecursiveCharacterTextSplitter`) | Whole-document split; semantic chunking | A chunk never spans two pages, so cited page numbers are always exact. |
-| Chunk size / overlap | 1000 / 150 characters | 500/100, 1500/200 | Common default; roughly one paragraph/procedure of a manual. |
+| Chunk size / overlap | 1000 / 150 characters | 500/100, 1500/200 | Common default; roughly one paragraph/procedure of a manual. Confirmed by the retrieval experiment in Phase 6 (2026-12-07). |
 | LLM | Gemini Flash (`gemini-3.5-flash`) | Gemini Pro | Fast, cheap, generous free tier; enough for grounded QA. |
 | Retriever k | 5 chunks per question | 4 (initial placeholder) | Project owner's choice: a bit more context per answer at a small token cost. |
 | Chat history | Rewrite the follow-up into a standalone question with the LLM, retrieve with that, and answer with the history in the prompt | (A) question only, no history; (B) history only in the answer prompt | (A) can't handle "그거 삭제는?"; (B) still *searches* with the vague follow-up and retrieves the wrong chunks. Costs one extra LLM call when there's history. |

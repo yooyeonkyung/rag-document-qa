@@ -26,10 +26,74 @@
   verbatim `evidence` quote (checked by script to appear on the page).
 - Unanswerable questions were checked by searching the range for their key
   terms (recorded in `notes`).
-- Some answers appear on two pages (e.g. q08, q17): a retrieval hit on any
-  listed page counts.
+- Some answers appear in full on two pages (q08, q17). They are marked
+  `"gold_match": "any"` (decided 2026-12-04): each gold page is scored on
+  its own and the best score is kept, so finding either page gives
+  Recall 1.0. Without the mark (`"all"`, default) every gold page counts.
 - Topics where the PDF contradicts itself (number of partitions, Storage
   Lens metric count) were avoided.
+
+## Retrieval evaluation (#28)
+
+Files (run from `backend-ai/`: `python -m eval.run_retrieval`):
+- `eval/eval_set.jsonl` - the 20 answerable golden questions as
+  `{id, type, question, document_id: 100, gold_pages, gold_match?}`.
+  Unanswerable questions are excluded (no gold pages to retrieve).
+- `eval/metrics.py` - `hit_at_k`, `recall_at_k`, `reciprocal_rank`, written
+  by the project owner in `eval.ipynb` and copied unchanged.
+- `eval/run_retrieval.py` - per question: `search(document_id, question,
+  k=5)` once, take each chunk's `metadata["page"]`, score k=1,3,5 on
+  prefixes of the same list. Prints overall and per-type averages, writes
+  per-question rows to `eval/results/retrieval_<timestamp>.csv` (committed as
+  the experiment record: the baseline run at the top level, the chunk size
+  runs in `chunk_500/`, `chunk_1000/`, `chunk_1500/`). Error handling: broken JSON / missing fields are skipped with the
+  line number, Gemini 429/5xx is recorded in an `error` column and excluded
+  from averages, 0 chunks warns that the document isn't indexed.
+
+Notes for reading the numbers:
+- k counts **chunks**, not distinct pages: top-5 chunks can cover fewer
+  than 5 pages.
+- Recall@1 is at most 1/len(gold_pages) for multi-page questions.
+
+### Baseline (gemini-embedding-001, chunk 1000/150), 20 questions
+
+| k | Hit@k | Recall@k | MRR@k |
+|---|---|---|---|
+| 1 | 0.750 | 0.567 | 0.750 |
+| 3 | 1.000 | 0.883 | 0.867 |
+| 5 | 1.000 | 0.925 | 0.867 |
+
+Procedural questions are the weakest at k=1 (Hit@1 0.571): the top chunk
+is often the neighbouring page (intro vs steps). With k=3+ every question
+has at least one gold page -> **k = 5 kept** (project owner, 2026-12-04).
+
+### Chunk size experiment (2026-12-07)
+
+Each size indexed into its own Chroma collection (`CHUNK_SIZE`,
+`CHUNK_OVERLAP`, `CHROMA_COLLECTION` env vars; no code change):
+`chunks_500`, `documents` (1000), `chunks_1500`. Compared on the 17
+questions evaluated in all three runs (q06, q10, q25 hit the free-tier
+embedding quota in the 1500 run and were dropped from all three):
+
+| Size / overlap | Chunks | Hit@1 | Hit@3 | Hit@5 | Recall@5 | MRR@5 |
+|---|---|---|---|---|---|---|
+| 500 / 100 | 521 | 0.824 | 1.000 | 1.000 | 0.941 | 0.902 |
+| **1000 / 150** | 257 | 0.765 | 1.000 | 1.000 | 0.941 | 0.873 |
+| 1500 / 200 | 189 | 0.824 | 0.882 | 1.000 | 0.971 | 0.879 |
+
+Differences are about one question (1/17 ≈ 0.06), i.e. within noise for
+a set this small. **Decision: keep 1000/150** (project owner, 2026-12-07):
+same retrieval quality as 500 at half the embedding cost (matters for the
+free tier and 3,000+ page documents), and ~5,000 characters of context for
+k=5. Revisit if LLM-as-judge shows answers missing procedure steps.
+
+Issues found while running it:
+- A `Server disconnected without sending a response` error during
+  embedding is not classified as temporary, so it isn't retried and the
+  1500 indexing stopped halfway (90/189 chunks) on the first try; a rerun
+  worked. Candidate fix: treat connection errors as temporary too.
+- Running the evaluation right after a large indexing run hits the
+  per-minute embedding limit; wait a minute between them.
 
 ## Cost notes (Gemini free tier)
 
@@ -42,6 +106,7 @@
 ## Next
 
 1. Project owner reviews the golden set.
-2. Project owner implements retrieval metrics (with guidance), then answer
-   metrics; Claude provides the runner scaffolding and reviews.
-3. Experiments, then RAGAS.
+2. ~~Retrieval metrics + chunk size experiment~~ - done (#28).
+3. Answer metrics with LLM-as-judge (answer correctness, faithfulness,
+   context relevance, "not in the document" handling).
+4. Embedding model comparison (later), then RAGAS.
