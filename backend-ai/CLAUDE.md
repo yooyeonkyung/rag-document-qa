@@ -19,6 +19,7 @@ anything, and update the relevant phase file along with the code.
 | [04](phases/04-rag-pipeline.md) | RAG pipeline: decisions (embedding, chunking, LLM), current status, next steps |
 | [05](phases/05-large-documents.md) | Large documents: background, resumable indexing (500 priority pages) |
 | [06](phases/06-evaluation.md) | Evaluation: golden set, retrieval metrics, chunk size experiment |
+| [07](phases/07-dev-tool.md) | Internal Streamlit tool: ask questions + evaluation dashboard |
 
 ## Status
 
@@ -56,6 +57,8 @@ eval/
   results/         committed CSVs: baseline + chunk_500/1000/1500 experiment runs
 scripts/
   try_rag.py       run the pipeline on a local PDF, no Spring/S3/JWT
+ui/
+  streamlit_app.py Streamlit dev tool: "Ask" tab + "Evaluation" dashboard (streamlit run ui/streamlit_app.py)
 phases/            step-by-step design notes
 ```
 
@@ -85,6 +88,11 @@ Retrieval evaluation (index pages 26-125 as document 100 first, see Phase 6):
 ```bash
 python -m scripts.try_rag ../file/s3-userguide.pdf --pages 26-125 --document-id 100 --index-only
 python -m eval.run_retrieval
+```
+
+Or in the browser (ask questions + evaluation charts, see Phase 7):
+```bash
+streamlit run ui/streamlit_app.py   # http://localhost:8501
 ```
 
 Whole documents (large ones too) run as a resumable job:

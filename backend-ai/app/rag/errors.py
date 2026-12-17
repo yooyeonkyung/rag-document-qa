@@ -4,7 +4,7 @@ Errors the RAG pipeline raises for the API layer to turn into HTTP responses.
 from langchain_google_genai._common import GoogleGenerativeAIError
 from langchain_google_genai.chat_models import GoogleAPIError, GoogleRateLimitError
 
-_TEMPORARY_MARKERS = ("RESOURCE_EXHAUSTED", "UNAVAILABLE", "429", "503")
+_TEMPORARY_MARKERS = ("RESOURCE_EXHAUSTED", "UNAVAILABLE", "429", "503", "Server disconnected")
 
 
 class DocumentNotIndexedError(LookupError):
