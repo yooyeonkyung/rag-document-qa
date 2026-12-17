@@ -91,7 +91,10 @@ Issues found while running it:
 - A `Server disconnected without sending a response` error during
   embedding is not classified as temporary, so it isn't retried and the
   1500 indexing stopped halfway (90/189 chunks) on the first try; a rerun
-  worked. Candidate fix: treat connection errors as temporary too.
+  worked. Fixed 2026-12-10: `"Server disconnected"` added to the temporary
+  markers in `errors.py`, so it now waits 60s and retries like a 429
+  (checked with a fake store: fails once -> retried -> succeeds; a 400
+  error is still not retried).
 - Running the evaluation right after a large indexing run hits the
   per-minute embedding limit; wait a minute between them.
 
